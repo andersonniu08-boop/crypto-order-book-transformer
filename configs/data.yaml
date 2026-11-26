@@ -1,0 +1,46 @@
+# Phase 1 & 2 configuration: cryptofeed ingestion, causal microstructure features,
+# optional supervised targets, purged walk-forward splits, and inference-ready dataset.
+
+ingestion:
+  exchange: "BINANCE_FUTURES"
+  symbols:
+    - "BTC-USDT-PERP"
+  max_depth: 20
+  flush_every_events: 5000
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  splits_dir: "data/splits"
+
+orderbook:
+  top_k: 10
+  drop_crossed: true
+  coalesce_same_ts: true
+
+features:
+  top_k: 10
+  trade_windows_sec: [1.0, 5.0]
+  rv_window_sec: 5.0
+  eps_dt: 1.0e-6
+  eps_vol: 1.0e-8
+  eps_spread: 1.0e-8
+  clip_z: 10.0
+
+targets:
+  horizons_sec: [1.0, 5.0, 10.0, 30.0]
+  volatility_estimator: "rv"   # "rv" or "bpv"
+  eps_sigma: 1.0e-6
+  eps_ofi_scale: 1.0e-6
+  ofi_scale_window_sec: 30.0
+
+dataset:
+  max_history_events: 128
+  history_window_sec: 30.0
+  min_history_events: 8
+
+splits:
+  n_folds: 3
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+  purge_sec: 30.0       # Must be >= max(targets.horizons_sec)
+  embargo_sec: 150.0    # Post-boundary buffer to avoid microstructure autocorrelation
